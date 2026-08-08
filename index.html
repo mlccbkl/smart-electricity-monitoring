@@ -1,0 +1,247 @@
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Electricity Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ Smart Electricity Monitor</h1>
+    <p>Electricity Consumption Monitoring & Bill Calculation</p>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <section class="cards">
+
+        <div class="card">
+            <span>Total Consumption</span>
+            <strong>
+                {{ "%.2f"|format(total_units) }} kWh
+            </strong>
+        </div>
+
+        <div class="card">
+            <span>Total Estimated Bill</span>
+            <strong>
+                ₹{{ "%.2f"|format(total_bills) }}
+            </strong>
+        </div>
+
+        <div class="card">
+            <span>Total Records</span>
+            <strong>
+                {{ readings|length }}
+            </strong>
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Enter Meter Reading</h2>
+
+        <form action="{{ url_for('add_reading') }}" method="POST">
+
+            <label>
+                Previous Meter Reading (kWh)
+
+                <input
+                    type="number"
+                    name="previous_reading"
+                    min="0"
+                    step="0.01"
+                    required>
+            </label>
+
+            <br>
+
+            <label>
+                Current Meter Reading (kWh)
+
+                <input
+                    type="number"
+                    name="current_reading"
+                    min="0"
+                    step="0.01"
+                    required>
+            </label>
+
+            <br>
+
+            <button type="submit">
+                Calculate & Save
+            </button>
+
+        </form>
+
+        <p class="hint">
+            Units = Current Reading − Previous Reading
+        </p>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Recent Electricity Readings</h2>
+
+        {% if readings %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Previous</th>
+                            <th>Current</th>
+                            <th>Units</th>
+                            <th>Energy Charge</th>
+                            <th>Fixed Charge</th>
+                            <th>Total Bill</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for r in readings %}
+
+                            <tr>
+
+                                <td>
+                                    {{ r["reading_date"] }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(r["previous_reading"]) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(r["current_reading"]) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(r["units"]) }} kWh
+                                </td>
+
+                                <td>
+                                    ₹{{ "%.2f"|format(r["energy_charge"]) }}
+                                </td>
+
+                                <td>
+                                    ₹{{ "%.2f"|format(r["fixed_charge"]) }}
+                                </td>
+
+                                <td>
+                                    <b>
+                                        ₹{{ "%.2f"|format(r["total_bill"]) }}
+                                    </b>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No meter readings added yet.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Electricity Tariff</h2>
+
+        <div class="tariff">
+
+            <div>
+                0–50 units:
+                <b>₹3/unit</b>
+            </div>
+
+            <div>
+                51–150 units:
+                <b>₹4/unit</b>
+            </div>
+
+            <div>
+                151–300 units:
+                <b>₹5/unit</b>
+            </div>
+
+            <div>
+                301–500 units:
+                <b>₹6/unit</b>
+            </div>
+
+            <div>
+                Above 500 units:
+                <b>₹7/unit</b>
+            </div>
+
+            <div>
+                Fixed charge:
+                <b>₹50</b>
+            </div>
+
+        </div>
+
+        <p class="hint">
+            These are example educational tariff rates.
+        </p>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    B.Tech Mini Project —
+    Smart Electricity Consumption Monitoring and Bill Calculation System
+
+</footer>
+
+</body>
+
+</html>
